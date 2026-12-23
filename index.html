@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MECC Digital Curriculum Database · Concept Demo by DynamicDuo LLC</title>
+<meta name="description" content="Interactive concept demo of the MECC Digital Curriculum Database for School Services of Montana, built by DynamicDuo LLC. Illustrative sample data only.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F4A38'/%3E%3Cpath d='M4 24 12 10l5 8 3-4 8 10z' fill='%23D9A441'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<div class="demo-banner" role="note">
+  <strong>Interactive concept demo</strong> prepared by DynamicDuo LLC for School Services of Montana · RFP SSoM-2026-01. All resources, districts, members, and activity shown are <strong>illustrative sample data</strong>. Standard wording is paraphrased for illustration; production will load exact OPI wording and codes with OPI permission.
+</div>
+
+<header class="site-header">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <circle cx="24" cy="24" r="23" fill="#F3EAD6" stroke="#C9962E" stroke-width="1.5"/>
+      <path d="M6 34 17 16l6 10 4-6 15 14z" fill="#1F4A38"/>
+      <path d="M17 16l3.2 5.2-2.2-1-1.8 1.6z" fill="#F3EAD6"/>
+      <path d="M6 36h36" stroke="#C9962E" stroke-width="2"/>
+    </svg>
+    <div>
+      <p class="brand-kicker">Montana Education Curriculum Consortium</p>
+      <p class="brand-title">MECC Digital Curriculum Database</p>
+      <p class="brand-sub">Supported by School Services of Montana</p>
+    </div>
+  </div>
+
+  <form class="search" role="search" id="searchForm">
+    <label for="q" class="sr-only">Search curriculum resources by keyword or standard code</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true" class="search-icon"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Search by keyword or standard code" autocomplete="off">
+    <button type="submit" class="btn btn-gold">Search</button>
+  </form>
+
+  <div class="role-box">
+    <label for="role" class="role-label">View as</label>
+    <select id="role">
+      <option value="educator">Authorized MECC Educator</option>
+      <option value="district">District Admin (view)</option>
+      <option value="editor">MECC Consortium Editor</option>
+      <option value="sysadmin">SSoM System Administrator</option>
+    </select>
+    <button type="button" class="icon-btn" id="bmBtn" aria-label="Open my bookmarks">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="count-pill" id="bmCount">0</span>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Database sections">
+  <div class="tabs-inner" role="tablist">
+    <button role="tab" id="tab-library" aria-controls="panel-library" aria-selected="true" data-tab="library">Resource Library</button>
+    <button role="tab" id="tab-standards" aria-controls="panel-standards" aria-selected="false" tabindex="-1" data-tab="standards">Standards &amp; Bundles</button>
+    <button role="tab" id="tab-matrix" aria-controls="panel-matrix" aria-selected="false" tabindex="-1" data-tab="matrix">Alignment Matrix</button>
+    <button role="tab" id="tab-manage" aria-controls="panel-manage" aria-selected="false" tabindex="-1" data-tab="manage" hidden>Manage Library</button>
+    <button role="tab" id="tab-submit" aria-controls="panel-submit" aria-selected="false" tabindex="-1" data-tab="submit">Submit a Resource <span class="opt-tag">Optional</span></button>
+    <button role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" data-tab="admin" hidden>Administration</button>
+  </div>
+</nav>
+
+<div class="role-strip" id="roleStrip" aria-live="polite"></div>
+
+<main id="main" tabindex="-1">
+  <!-- LIBRARY -->
+  <section role="tabpanel" id="panel-library" aria-labelledby="tab-library" class="panel library-layout">
+    <aside class="facets" aria-label="Filter resources">
+      <div class="facets-head">
+        <h2>Filter</h2>
+        <button type="button" class="link-btn" id="clearFilters">Clear all</button>
+      </div>
+
+      <fieldset class="facet">
+        <legend>Grade Level</legend>
+        <div class="grade-grid" id="gradeFacet"></div>
+      </fieldset>
+
+      <fieldset class="facet">
+        <legend>Subject Area</legend>
+        <div id="subjectFacet"></div>
+      </fieldset>
+
+      <fieldset class="facet">
+        <legend>Montana Content Standard</legend>
+        <label for="stdFilter" class="sr-only">Filter by Montana Content Standard</label>
+        <select id="stdFilter"><option value="">All standards</option></select>
+      </fieldset>
+
+      <fieldset class="facet">
+        <legend>Resource Type</legend>
+        <div id="typeFacet"></div>
+      </fieldset>
+
+      <fieldset class="facet">
+        <legend>District / Consortium</legend>
+        <label for="districtFilter" class="sr-only">Filter by district or consortium</label>
+        <select id="districtFilter"></select>
+      </fieldset>
+
+      <fieldset class="facet">
+        <legend>More classifications</legend>
+        <label class="check"><input type="checkbox" id="priorityOnly"> Priority (lead) standards only</label>
+        <label class="check"><input type="checkbox" id="includeArchived"> Include archived standards</label>
+      </fieldset>
+    </aside>
+
+    <div class="results">
+      <div class="results-bar">
+        <div>
+          <h1 id="resultsTitle">Curriculum Resource Library</h1>
+          <p class="results-count" id="resultsCount" aria-live="polite"></p>
+        </div>
+        <div class="results-tools">
+          <label for="sort">Sort</label>
+          <select id="sort">
+            <option value="relevance">Best match</option>
+            <option value="updated">Recently updated</option>
+            <option value="title">Title A–Z</option>
+            <option value="grade">Grade level</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="Result layout">
+            <button type="button" data-view="cards" aria-pressed="true">Cards</button>
+            <button type="button" data-view="list" aria-pressed="false">List</button>
+          </div>
+        </div>
+      </div>
+      <div class="chips" id="chips" aria-label="Active filters"></div>
+      <div id="resultsList" class="cards"></div>
+    </div>
+  </section>
+
+  <!-- STANDARDS & BUNDLES -->
+  <section role="tabpanel" id="panel-standards" aria-labelledby="tab-standards" class="panel" hidden>
+    <div class="panel-head">
+      <div>
+        <h1>Montana Content Standards &amp; MECC Bundles</h1>
+        <p class="muted">Headings organize the standards beneath them. Bundles group a <strong>priority (lead) standard</strong> with its nested sub-standards, following the learning progression MECC educators build.</p>
+      </div>
+      <div class="inline-controls">
+        <label for="stdSubject">Subject</label>
+        <select id="stdSubject"></select>
+        <label for="stdGrade">Grade</label>
+        <select id="stdGrade"></select>
+      </div>
+    </div>
+    <div class="standards-layout">
+      <div id="standardsTree" class="standards-tree"></div>
+      <aside id="standardDetail" class="standard-detail" aria-live="polite"></aside>
+    </div>
+    <details class="archive-box">
+      <summary>Archived standards (previous OPI cycles)</summary>
+      <p class="muted">When OPI revises standards, the previous standards and all of their resources stay in the database for reference. Old codes are not linked to new codes.</p>
+      <div id="archiveList"></div>
+    </details>
+  </section>
+
+  <!-- MATRIX -->
+  <section role="tabpanel" id="panel-matrix" aria-labelledby="tab-matrix" class="panel" hidden>
+    <div class="panel-head">
+      <div>
+        <h1>Standard-Alignment Matrix</h1>
+        <p class="muted">See at a glance which standards have proficiency scales, assessments, lesson plans, and pacing guides, and where gaps remain. Select any number to open those resources.</p>
+      </div>
+      <div class="inline-controls">
+        <label for="mxSubject">Subject</label>
+        <select id="mxSubject"></select>
+        <label for="mxGrade">Grade</label>
+        <select id="mxGrade"></select>
+      </div>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Alignment matrix table">
+      <table class="matrix" id="matrixTable"></table>
+    </div>
+    <div class="legend-row" id="matrixLegend"></div>
+  </section>
+
+  <!-- MANAGE (editor) -->
+  <section role="tabpanel" id="panel-manage" aria-labelledby="tab-manage" class="panel" hidden>
+    <div class="panel-head">
+      <div>
+        <h1>Manage Library: Drag-and-Drop Upload &amp; Standards</h1>
+        <p class="muted">Drop files onto a standard to attach them. One file can be attached to several standards and is stored once. Replacing a file archives the previous version with its date.</p>
+      </div>
+    </div>
+    <div class="manage-layout">
+      <div>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-describedby="dzHelp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p><strong>Drag files here</strong> or</p>
+          <label class="btn btn-outline" for="fileInput">Choose files</label>
+          <input type="file" id="fileInput" multiple class="sr-only">
+          <p class="muted small" id="dzHelp">PDF, Word, Excel, PowerPoint, images, video, or paste a Google Docs / web link below. Demo only: files stay in your browser and are not uploaded.</p>
+        </div>
+        <form class="link-form" id="linkForm">
+          <label for="linkUrl">Add a Google Docs, Sheets, Slides, or web resource link</label>
+          <div class="link-row">
+            <input type="url" id="linkUrl" placeholder="https://docs.google.com/document/d/…">
+            <button class="btn btn-outline" type="submit">Add link</button>
+          </div>
+        </form>
+        <h2 class="sub-h">Staging tray <span class="muted small">(drag an item onto a standard, or use “Attach to…”)</span></h2>
+        <ul class="staging" id="staging" aria-live="polite"></ul>
+      </div>
+      <div>
+        <div class="inline-controls">
+          <label for="mgSubject">Subject</label>
+          <select id="mgSubject"></select>
+          <label for="mgGrade">Grade</label>
+          <select id="mgGrade"></select>
+        </div>
+        <div id="bundleEditor" class="bundle-editor"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUBMIT (optional module) -->
+  <section role="tabpanel" id="panel-submit" aria-labelledby="tab-submit" class="panel" hidden>
+    <div class="panel-head">
+      <div>
+        <h1>Educator Submissions &amp; Comments <span class="opt-tag big">Optional enhancement</span></h1>
+        <p class="muted">Per Q&amp;A #5 and #16: educators can submit materials for SSoM review. SSoM staff approve, modify, publish, or hold each submission. Educators never publish directly.</p>
+      </div>
+    </div>
+    <div class="submit-layout">
+      <form class="card-form" id="submitForm">
+        <h2 class="sub-h">Share a resource with MECC</h2>
+        <label for="subTitle">Title</label>
+        <input id="subTitle" required placeholder="e.g., Kindergarten letter-sound warm-up routine">
+        <label for="subStd">Related standard</label>
+        <select id="subStd"></select>
+        <label for="subNote">Note for the MECC review team</label>
+        <textarea id="subNote" rows="3" placeholder="How you use it and what it supports"></textarea>
+        <label class="btn btn-outline file-lbl" for="subFile">Attach a file</label>
+        <input type="file" id="subFile" class="sr-only">
+        <span class="muted small" id="subFileName"></span>
+        <button class="btn btn-primary" type="submit">Submit for review</button>
+      </form>
+      <div>
+        <h2 class="sub-h" id="queueTitle">Review queue</h2>
+        <div id="reviewQueue"></div>
+        <h2 class="sub-h">Comments on resources</h2>
+        <div id="commentFeed"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section role="tabpanel" id="panel-admin" aria-labelledby="tab-admin" class="panel" hidden>
+    <div class="panel-head">
+      <div>
+        <h1 id="adminTitle">Administration</h1>
+        <p class="muted" id="adminIntro"></p>
+      </div>
+    </div>
+    <div class="admin-tabs" role="tablist" aria-label="Administration areas" id="adminTabs"></div>
+    <div id="adminBody"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div>
+    <strong>Concept demo by DynamicDuo LLC</strong> · Prepared for School Services of Montana, RFP SSoM-2026-01 · Illustrative sample data only.
+  </div>
+  <div>Designed for WCAG 2.1 AA · Keyboard accessible · <a href="https://dynamicduo.io" rel="noopener">dynamicduo.io</a></div>
+</footer>
+
+<!-- Resource drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden tabindex="-1">
+  <div class="drawer-head">
+    <h2 id="drawerTitle"></h2>
+    <button type="button" class="icon-btn" id="drawerClose" aria-label="Close resource details">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
