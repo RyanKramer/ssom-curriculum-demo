@@ -45,7 +45,7 @@
   const resourcesFor = (code) => D.resources.filter((r) => r.standards.includes(code));
   const isEditor = () => state.role === "editor" || state.role === "sysadmin";
 
-  const FORMAT_COLORS = { PDF: "#9E2F2F", "Google Doc": "#2B5FB3", "Google Sheet": "#1E7A46", "Google Slides": "#B07D12", Word: "#234E8C", Excel: "#1D6B3E", PowerPoint: "#B5502A", Image: "#6B4C9A", "Video link": "#7A2E5C", "Web link": "#3E6B7A" };
+  const FORMAT_COLORS = { PDF: "#9E2F2F", "Google Doc": "#2B5FB3", "Google Sheet": "#1E7A46", "Google Slides": "#7A5608", Word: "#234E8C", Excel: "#1D6B3E", PowerPoint: "#B5502A", Image: "#6B4C9A", "Video link": "#7A2E5C", "Web link": "#3E6B7A" };
   const FORMAT_SHORT = { PDF: "PDF", "Google Doc": "DOC", "Google Sheet": "SHT", "Google Slides": "SLD", Word: "DOC", Excel: "XLS", PowerPoint: "PPT", Image: "IMG", "Video link": "VID", "Web link": "WEB" };
   const fmtBadge = (f) => '<span class="fmt-badge" style="background:' + (FORMAT_COLORS[f] || "#555") + '" aria-hidden="true">' + esc(FORMAT_SHORT[f] || "FILE") + "</span>";
 
@@ -252,7 +252,7 @@
     renderAll();
     const again = $('[data-bm="' + id + '"]'); if (again && !drawer.hidden) again.focus();
   }
-  function updateBmCount() { $("#bmCount").textContent = state.bookmarks.size; $("#bmBtn").setAttribute("aria-label", "Open my bookmarks (" + state.bookmarks.size + ")"); }
+  function updateBmCount() { $("#bmCount").textContent = state.bookmarks.size; $("#bmBtn .sr-only").textContent = "Open my bookmarks"; }
   $("#bmBtn").addEventListener("click", () => { state.bookmarksOnly = true; setTab("library"); });
 
   function downloadResource(id) {
@@ -589,4 +589,13 @@
   buildFacets();
   updateBmCount();
   applyRole();
+})();
+
+(function () {
+  var d = document.querySelector(".demo-banner-details");
+  if (!d || !window.matchMedia) return;
+  var mq = window.matchMedia("(max-width: 700px)");
+  var sync = function () { d.open = !mq.matches; };
+  sync();
+  if (mq.addEventListener) mq.addEventListener("change", sync);
 })();
