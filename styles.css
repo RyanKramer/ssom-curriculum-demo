@@ -361,4 +361,4 @@ input[type="file"].sr-only { width: 1px !important; max-width: 1px !important; }
 .role-strip { min-height: 42px; box-sizing: border-box; }
 
 /* cls-fix-facets */
-#fGrades { min-height: 112px; } #fSubjects { min-height: 144px; } #fTypes { min-height: 168px; } .facets { min-height: 540px; }
+#gradeFacet { min-height: 120px; } #subjectFacet { min-height: 405px; } #typeFacet { min-height: 245px; } .facets { min-height: 1180px; } #resultsCount { min-height: 22px; }
