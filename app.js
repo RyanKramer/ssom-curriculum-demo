@@ -225,7 +225,7 @@
     const bm = state.bookmarks.has(r.id);
     return '<article class="card" aria-labelledby="t-' + r.id + '">' +
       '<div class="card-top"><span class="fmt">' + fmtBadge(r.format) + esc(r.format) + '</span><span class="type-pill">' + esc(r.type) + "</span></div>" +
-      '<h3 id="t-' + r.id + '"><button type="button" data-open="' + r.id + '">' + esc(r.title) + "</button></h3>" +
+      '<h2 class="res-card-title" id="t-' + r.id + '"><button type="button" data-open="' + r.id + '">' + esc(r.title) + "</button></h2>" +
       '<p class="desc">' + esc(r.description) + "</p>" +
       '<div class="std-badges">' + r.standards.map((c) => stdBadge(c)).join("") + "</div>" +
       '<div class="card-meta"><span>Grade ' + esc(r.grade) + "</span><span>" + esc(subjectName(r.subject)) + "</span><span>" + esc(r.district) + "</span><span>Updated " + esc(fmtDate(r.updated)) + "</span></div>" +
@@ -296,9 +296,9 @@
       "<tr><th scope=\"row\">Tags</th><td>" + (r.tags.map((t) => '<span class="type-pill">' + esc(t) + "</span> ").join("") || "—") + "</td></tr>" +
       "<tr><th scope=\"row\">Last updated</th><td>" + esc(fmtDate(r.updated)) + "</td></tr>" +
       "</tbody></table>" +
-      "<h3>Version history</h3><p class=\"muted small\">Replacing a file archives the previous version with its date, so educators can return to it.</p>" +
+      "<h3>Version history</h2><p class=\"muted small\">Replacing a file archives the previous version with its date, so educators can return to it.</p>" +
       '<ol class="versions">' + r.versions.map((v, i) => '<li class="' + (i ? "old" : "") + '"><strong>' + esc(v[0]) + "</strong> · " + esc(fmtDate(v[1])) + (i ? " · archived" : " · current") + "<br><span class=\"muted\">" + esc(v[2]) + "</span>" + (i ? ' <button type="button" class="link-btn" data-download="' + r.id + '">Download</button>' : "") + "</li>").join("") + "</ol>" +
-      '<h3>Comments <span class="opt-tag">Optional</span></h3>' +
+      '<h3>Comments <span class="opt-tag">Optional</span></h2>' +
       (D.comments.filter((c) => c.res === r.title).map((c) => '<div class="comment-item"><strong>' + esc(c.by) + '</strong> <span class="muted small">' + esc(c.when) + "</span><br>" + esc(c.text) + "</div>").join("") || '<p class="muted small">No comments yet.</p>');
     drawer.hidden = false; backdrop.hidden = false;
     $("#drawerClose").focus();
@@ -386,8 +386,8 @@
     box.innerHTML = '<p class="muted small" style="margin:0">Standard location · all resources in one place</p>' +
       "<h2>" + stdBadge(s.code, false) + " " + esc(s.text) + "</h2>" +
       '<p class="muted small">' + esc(subjectName(stdSubject(s))) + " · Grade " + esc(stdGrade(s)) + " · " + esc(headingById(s.heading).title) + (b ? " · " + esc(b.name) + (b.lead === s.code ? " (lead)" : " (nested sub-standard)") : "") + (s.priority ? ' · <span class="lead-tag">Priority</span>' : "") + "</p>" +
-      "<h3 style=\"font-size:1rem\">Resources attached to this standard (" + rs.length + ")</h3>" + miniList(rs) +
-      (b ? "<h3 style=\"font-size:1rem;margin-top:14px\">All resources across this bundle (" + bundleRes.length + ")</h3>" + miniList(bundleRes) : "") +
+      "<h3 style=\"font-size:1rem\">Resources attached to this standard (" + rs.length + ")</h2>" + miniList(rs) +
+      (b ? "<h3 style=\"font-size:1rem;margin-top:14px\">All resources across this bundle (" + bundleRes.length + ")</h2>" + miniList(bundleRes) : "") +
       (isEditor() ? '<div class="drawer-actions"><button type="button" class="btn btn-outline btn-sm" data-goto-manage>Attach resources in Manage Library</button></div>' : "");
   }
   function miniList(rs) {
