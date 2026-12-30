@@ -362,3 +362,6 @@ input[type="file"].sr-only { width: 1px !important; max-width: 1px !important; }
 
 /* cls-fix-facets */
 #gradeFacet { min-height: 120px; } #subjectFacet { min-height: 405px; } #typeFacet { min-height: 245px; } .facets { min-height: 1180px; } #resultsCount { min-height: 22px; }
+
+/* cls-fix-mobile-results: keep the JS-rendered card list from pushing the mobile filter panel while it is on screen */
+@media (max-width: 1000px) { #resultsList { min-height: 30rem; } }
