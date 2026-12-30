@@ -591,14 +591,7 @@
   applyRole();
 })();
 
-(function () {
-  var d = document.querySelector(".demo-banner-details");
-  if (!d || !window.matchMedia) return;
-  var mq = window.matchMedia("(max-width: 700px)");
-  var sync = function () { d.open = !mq.matches; };
-  sync();
-  if (mq.addEventListener) mq.addEventListener("change", sync);
-})();
+/* Banner desktop/mobile visibility handled purely in CSS to prevent CLS */
 
 
 // --- Quality-bar polish: keyboard tabs, accessible form validation, dialog focus trap ---
