@@ -359,3 +359,6 @@ input[type="file"].sr-only { width: 1px !important; max-width: 1px !important; }
 
 /* cls-fix-rolestrip */
 .role-strip { min-height: 42px; box-sizing: border-box; }
+
+/* cls-fix-facets */
+#fGrades { min-height: 112px; } #fSubjects { min-height: 144px; } #fTypes { min-height: 168px; } .facets { min-height: 540px; }
