@@ -664,3 +664,171 @@
     }
   });
 })();
+
+
+// === Deepened Standards Alignment Matrix Extension (KPIs, Gap Filter, Search, CSV Export, Quick Gap Action) ===
+(function initDeepAlignmentMatrix() {
+  var table = document.getElementById("matrixTable");
+  var kpiStrip = document.getElementById("mxKpiStrip");
+  var searchEl = document.getElementById("mxSearch");
+  var gapsOnlyEl = document.getElementById("mxGapsOnly");
+  var exportBtn = document.getElementById("mxExportCsv");
+  var gapModal = document.getElementById("mxGapModal");
+  var gapClose = document.getElementById("mxGapClose");
+  var gapTitle = document.getElementById("mxGapTitle");
+  var gapDesc = document.getElementById("mxGapDesc");
+  var gapMsg = document.getElementById("mxGapMsg");
+  var gapAddBtn = document.getElementById("mxGapAddSample");
+  var gapManageBtn = document.getElementById("mxGapGoManage");
+  if (!table || !kpiStrip) return;
+
+  var activeGapCtx = null;
+  var lastGapTrigger = null;
+  var sampleDrafts = {}; // key: code||type -> count
+
+  function openGapModal(code, stdText, resType, trigger) {
+    activeGapCtx = { code: code, stdText: stdText, resType: resType };
+    lastGapTrigger = trigger || document.activeElement;
+    if (gapTitle) gapTitle.textContent = "Fill Gap: " + resType + " for " + code;
+    if (gapDesc) gapDesc.textContent = code + " — " + stdText + " currently has 0 attached " + resType + " resources.";
+    if (gapMsg) { gapMsg.hidden = true; gapMsg.textContent = ""; }
+    if (gapModal) { gapModal.removeAttribute("hidden"); if (gapClose) gapClose.focus(); }
+  }
+  function closeGapModal() {
+    if (!gapModal || gapModal.hasAttribute("hidden")) return;
+    gapModal.setAttribute("hidden", "");
+    if (lastGapTrigger && typeof lastGapTrigger.focus === "function") lastGapTrigger.focus();
+  }
+  if (gapClose) gapClose.addEventListener("click", closeGapModal);
+  if (gapModal) gapModal.addEventListener("click", function (e) { if (e.target === gapModal) closeGapModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeGapModal(); });
+
+  if (gapManageBtn) {
+    gapManageBtn.addEventListener("click", function () {
+      closeGapModal();
+      var tabManage = document.getElementById("tab-manage");
+      if (tabManage) tabManage.click();
+    });
+  }
+
+  if (gapAddBtn) {
+    gapAddBtn.addEventListener("click", function () {
+      if (!activeGapCtx) return;
+      var k = activeGapCtx.code + "||" + activeGapCtx.resType;
+      sampleDrafts[k] = (sampleDrafts[k] || 0) + 1;
+      if (gapMsg) {
+        gapMsg.textContent = "Attached Sample Draft " + activeGapCtx.resType + " to " + activeGapCtx.code + ". Matrix coverage updated!";
+        gapMsg.hidden = false;
+      }
+      enhanceMatrixRows();
+    });
+  }
+
+  function enhanceMatrixRows() {
+    var headers = Array.prototype.slice.call(table.querySelectorAll("thead th")).map(function (th) { return th.textContent.trim(); });
+    var typeCols = headers.slice(1, -2);
+    var rows = Array.prototype.slice.call(table.querySelectorAll("tbody tr:not(.bundle-row)"));
+    var q = (searchEl && searchEl.value || "").trim().toLowerCase();
+    var gapsOnly = !!(gapsOnlyEl && gapsOnlyEl.checked);
+
+    var totalStds = 0, fullCov = 0, partialCov = 0, zeroCov = 0;
+
+    rows.forEach(function (tr) {
+      var cells = tr.querySelectorAll("td");
+      if (cells.length < 3) return;
+      totalStds += 1;
+      var stdCellText = cells[0].textContent.trim();
+      var codeMatch = stdCellText.match(/MT\.[A-Z0-9\.-]+/);
+      var code = codeMatch ? codeMatch[0] : stdCellText.slice(0, 16);
+
+      // Upgrade zero cells to interactive "+" gap buttons & reflect sample drafts
+      var addedHere = 0;
+      for (var i = 0; i < typeCols.length; i++) {
+        var td = cells[i + 1];
+        if (!td) continue;
+        var tName = typeCols[i];
+        var draftCount = sampleDrafts[code + "||" + tName] || 0;
+        var zeroSpan = td.querySelector(".mx-cell.zero");
+        if (zeroSpan && draftCount === 0) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mx-cell-add";
+          btn.textContent = "+";
+          btn.setAttribute("aria-label", "Attach sample " + tName + " to " + code);
+          (function (c, txt, tn, b) {
+            b.addEventListener("click", function () { openGapModal(c, txt, tn, b); });
+          })(code, stdCellText.replace(code, "").trim(), tName, btn);
+          td.innerHTML = "";
+          td.appendChild(btn);
+        } else if (draftCount > 0) {
+          addedHere += draftCount;
+          if (!td.querySelector(".mx-draft-pill")) {
+            td.innerHTML = '<span class="mx-cell has mx-draft-pill" title="Sample Draft Attached">' + draftCount + '*</span>';
+          }
+        }
+      }
+
+      var covText = cells[cells.length - 1].textContent.trim();
+      var isFull = covText.indexOf("Scale + assessment") !== -1;
+      var isZero = covText.indexOf("No resources") !== -1 && addedHere === 0;
+      if (isFull) fullCov += 1;
+      else if (isZero) zeroCov += 1;
+      else partialCov += 1;
+
+      var matchesQ = !q || stdCellText.toLowerCase().indexOf(q) !== -1 || covText.toLowerCase().indexOf(q) !== -1;
+      var matchesGap = !gapsOnly || !isFull;
+      tr.hidden = !(matchesQ && matchesGap);
+    });
+
+    var pct = totalStds ? Math.round((fullCov / totalStds) * 100) : 0;
+    kpiStrip.innerHTML =
+      '<button type="button" class="mx-kpi-card" data-kpi="all"><strong>' + totalStds + '</strong><span>Standards Shown (Sample)</span></button>' +
+      '<button type="button" class="mx-kpi-card is-ok" data-kpi="all"><strong>' + fullCov + ' (' + pct + '%)</strong><span>Scale + Assessment Covered</span></button>' +
+      '<button type="button" class="mx-kpi-card is-gap" data-kpi="gaps"><strong>' + partialCov + '</strong><span>Partial Coverage (Needs Scale/Assess)</span></button>' +
+      '<button type="button" class="mx-kpi-card is-gap" data-kpi="gaps"><strong>' + zeroCov + '</strong><span>Uncovered Gaps (0 Resources)</span></button>';
+
+    kpiStrip.querySelectorAll(".mx-kpi-card").forEach(function (card) {
+      card.addEventListener("click", function () {
+        if (!gapsOnlyEl) return;
+        gapsOnlyEl.checked = card.getAttribute("data-kpi") === "gaps";
+        enhanceMatrixRows();
+      });
+    });
+  }
+
+  if (exportBtn) {
+    exportBtn.addEventListener("click", function () {
+      var headers = Array.prototype.slice.call(table.querySelectorAll("thead th")).map(function (th) { return th.textContent.trim(); });
+      var rows = Array.prototype.slice.call(table.querySelectorAll("tbody tr:not(.bundle-row)")).filter(function (tr) { return !tr.hidden; });
+      var csvLines = [headers.map(function (h) { return '"' + h.replace(/"/g, '""') + '"'; }).join(",")];
+      rows.forEach(function (tr) {
+        var vals = Array.prototype.slice.call(tr.querySelectorAll("td")).map(function (td) {
+          var v = td.textContent.trim().replace(/^\+$/, "0").replace(/·/g, "0");
+          return '"' + v.replace(/"/g, '""') + '"';
+        });
+        csvLines.push(vals.join(","));
+      });
+      var blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "ssom-standards-alignment-matrix-sample.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  if (searchEl) searchEl.addEventListener("input", enhanceMatrixRows);
+  if (gapsOnlyEl) gapsOnlyEl.addEventListener("change", enhanceMatrixRows);
+
+  // Observe re-renders when Subject/Grade dropdowns change
+  var obs = new MutationObserver(function () {
+    obs.disconnect();
+    enhanceMatrixRows();
+    obs.observe(table, { childList: true, subtree: true });
+  });
+  obs.observe(table, { childList: true, subtree: true });
+  enhanceMatrixRows();
+})();

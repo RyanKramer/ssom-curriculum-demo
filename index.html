@@ -172,13 +172,18 @@
         <h1>Standard-Alignment Matrix</h1>
         <p class="muted">See at a glance which standards have proficiency scales, assessments, lesson plans, and pacing guides, and where gaps remain. Select any number to open those resources.</p>
       </div>
-      <div class="inline-controls">
+      <div class="inline-controls mx-toolbar">
         <label for="mxSubject">Subject</label>
         <select id="mxSubject"></select>
         <label for="mxGrade">Grade</label>
         <select id="mxGrade"></select>
+        <label for="mxSearch" class="sr-only">Filter standards</label>
+        <input type="search" id="mxSearch" class="mx-search-input" placeholder="Filter standard code or keyword...">
+        <label class="mx-gap-toggle"><input type="checkbox" id="mxGapsOnly"> Gaps only</label>
+        <button type="button" id="mxExportCsv" class="mx-export-btn">Export CSV (Sample)</button>
       </div>
     </div>
+    <div id="mxKpiStrip" class="mx-kpi-strip" aria-live="polite"></div>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Alignment matrix table">
       <table class="matrix" id="matrixTable"></table>
     </div>
@@ -289,5 +294,25 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
+
+<div id="mxGapModal" class="mx-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mxGapTitle" hidden>
+  <div class="mx-modal-dialog" tabindex="-1">
+    <div class="mx-modal-head">
+      <div>
+        <span class="mx-modal-badge">Sample Curriculum Gap Action</span>
+        <h2 id="mxGapTitle">Fill Alignment Gap</h2>
+      </div>
+      <button type="button" id="mxGapClose" class="mx-modal-close" aria-label="Close gap dialog">✕</button>
+    </div>
+    <p id="mxGapDesc" class="mx-modal-desc"></p>
+    <p class="mx-modal-note">Sample workflow demonstrating how MECC editors can immediately attach a draft resource to an uncovered Montana standard and watch matrix coverage update live.</p>
+    <div id="mxGapMsg" class="mx-modal-msg" role="status" hidden></div>
+    <div class="mx-modal-actions">
+      <button type="button" id="mxGapAddSample" class="mx-btn-primary">Attach Sample Draft Resource</button>
+      <button type="button" id="mxGapGoManage" class="mx-btn-secondary">Open Manage / Upload Tab →</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
